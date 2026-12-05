@@ -1,32 +1,46 @@
-syntax = "proto3";
-package tunisovereign;
+﻿syntax = "proto3";
+package tunisovereign.baladiya;
 
-service TelemetryIngestService {
-  rpc StreamTelemetry (stream TelemetryPacket) returns (IngestAck);
-  rpc TriggerUrgentAudit (AuditRequest) returns (AuditResponse);
+// Contract-first gRPC service for municipal public-works inspection events
+// and ML + deterministic anomaly detection (DS2 Track 4: Baladiya-Trust).
+service PublicWorksInspectionService {
+  // Unary RPC: Validate and evaluate a single public-works inspection event
+  rpc SubmitInspectionEvent (InspectionEventRequest) returns (AnomalyResultResponse);
+
+  // Client-streaming RPC: Ingest and evaluate a stream of inspection events
+  rpc StreamInspectionEvents (stream InspectionEventRequest) returns (InspectionBatchSummary);
 }
 
-message TelemetryPacket {
-  string node_code = 1;
-  string governorate = 2;
-  string metric_type = 3;
-  double value = 4;
-  string iso_timestamp = 5;
-  string signature_hmac = 6;
+message InspectionEventRequest {
+  string event_id = 1;
+  int32 project_id = 2;
+  int32 milestone_id = 3;
+  int32 municipality_id = 4;
+  string timestamp = 5;
+  double reported_progress_pct = 6;
+  double expected_progress_pct = 7;
+  double disbursed_amount = 8;
+  double completed_work_value = 9;
+  optional double latitude = 10;
+  optional double longitude = 11;
+  bool location_is_simulated = 12;
+  string evidence_reference = 13;
+  bool milestone_marked_completed = 14;
 }
 
-message IngestAck {
-  int32 accepted_count = 1;
-  bool anomaly_triggered = 2;
-  string agent_thread_id = 3;
+message AnomalyResultResponse {
+  string event_id = 1;
+  bool is_anomaly = 2;
+  double anomaly_score = 3;
+  string severity = 4;
+  repeated string reasons = 5;
+  string model_version = 6;
+  double ml_isolation_score = 7;
+  double rolling_z_score = 8;
 }
 
-message AuditRequest {
-  string node_code = 1;
-  string reason = 2;
-}
-
-message AuditResponse {
-  string status = 1;
-  string tx_hash = 2;
+message InspectionBatchSummary {
+  int32 total_received = 1;
+  int32 anomalies_detected = 2;
+  repeated AnomalyResultResponse results = 3;
 }
