@@ -53,6 +53,14 @@
 +---------------------------------------------------------------------------------------------------+
 ```
 
+> **Student 4 implementation note.** The delivered settlement layer anchors
+> approved settlement references with **salted SHA-256 commitments**. It does
+> **not** implement a zero-knowledge circuit or verifier, and no transaction
+> contains a ZK proof. See `docs/BLOCKCHAIN.md`,
+> `docs/BLOCKCHAIN_PRIVACY.md` and `docs/BLOCKCHAIN_INTEGRATION.md` for the
+> implemented contract, Web3.py service, real Anvil evidence and integration
+> contract.
+
 ## 📂 Repository Structure
 
 ```text
@@ -76,8 +84,8 @@ tunisovereign_ds2_starter_template/
 │   └── skills/
 │       └── tunisovereign_skills.py        # 3 modular skills: DarjaDialectParser, TelemetryAnomaly, ZKSettlement
 ├── contracts/
-│   ├── TuniSovereignLedger.sol            # Solidity ^0.8.20 smart contract enforcing quota compliance
-│   └── web3_zk_client.py                  # Web3.py client & salted zero-knowledge commitment prover
+│   ├── TuniSovereignLedger.sol            # Solidity ^0.8.20 settlement anchor (access control, events)
+│   └── web3_zk_client.py                  # legacy shim; salted SHA-256 commitment (NOT zero-knowledge)
 ├── workflows/
 │   └── tunisovereign_n8n_boundary_workflow.json  # Ready-to-import n8n webhook & alert workflow
 ├── dashboard/

@@ -1,0 +1,14 @@
+{
+  "contract_name": "TuniSovereignLedger",
+  "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "chain_id": 31337,
+  "transaction_hash": "0x4f0dda21e394ad6856e6d25b383c44e8fc2870bb60278b33cd6482f14aefd7d0",
+  "block_number": 1,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "rpc_url": "http://127.0.0.1:8545",
+  "deployed_at": "2026-12-06T14:58:45+00:00",
+  "bytecode_sha256": "0xe67faf53f5958188e1472d92a3a8e206914e11c915d443d8b5997bf3a3a02f83",
+  "gas_used": 780850,
+  "status": 1,
+  "verified_code": true
+}
