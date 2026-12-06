@@ -175,12 +175,12 @@ accessible).
 
 | Commit | Scope |
 | :--- | :--- |
-| `f3d8719` | typed contracts, state and deterministic services |
-| `5dc39cf` | the three mandatory Skills |
-| `4fc5cc6` | LangGraph workflow, approval interrupt and CLI |
-| `e4455c0` | `BaladiyaTreasuryMCP` FastMCP server |
-| `aa31bca` | unit, workflow, MCP and PostgreSQL checkpoint tests |
-| `8342994` | report, contracts, skills, MCP and checkpointing guides |
+| `34dc45b` | typed contracts, state and deterministic services |
+| `4dac0ca` | the three mandatory Skills |
+| `11094c1` | LangGraph workflow, approval interrupt and CLI |
+| `a117e92` | `BaladiyaTreasuryMCP` FastMCP server |
+| `218b21b` | unit, workflow, MCP and PostgreSQL checkpoint tests |
+| `bd39739` | report, contracts, skills, MCP and checkpointing guides |
 
 Verify with `git log --oneline feature/ai-mcp`; the current tip hash is given
 in the hand-off message.
