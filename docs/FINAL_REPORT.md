@@ -182,8 +182,8 @@ accessible).
 | `aa31bca` | unit, workflow, MCP and PostgreSQL checkpoint tests |
 | `8342994` | report, contracts, skills, MCP and checkpointing guides |
 
-(The documentation commit that records these hashes is the tip of the branch;
-verify with `git log --oneline feature/ai-mcp`.)
+Verify with `git log --oneline feature/ai-mcp`; the current tip hash is given
+in the hand-off message.
 
 Push/PR procedure once access is available:
 
