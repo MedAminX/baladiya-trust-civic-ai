@@ -171,8 +171,19 @@ SETTLED                  proposal 21  settlement=1
 
 Branch: `feature/ai-mcp`  
 Base: public starter `main` (the private `integration` branch was not
-accessible). Commit hashes: see `git log --oneline feature/ai-mcp`; the final
-commit hash is recorded in the hand-off message.
+accessible).
+
+| Commit | Scope |
+| :--- | :--- |
+| `f3d8719` | typed contracts, state and deterministic services |
+| `5dc39cf` | the three mandatory Skills |
+| `4fc5cc6` | LangGraph workflow, approval interrupt and CLI |
+| `e4455c0` | `BaladiyaTreasuryMCP` FastMCP server |
+| `aa31bca` | unit, workflow, MCP and PostgreSQL checkpoint tests |
+| `8342994` | report, contracts, skills, MCP and checkpointing guides |
+
+(The documentation commit that records these hashes is the tip of the branch;
+verify with `git log --oneline feature/ai-mcp`.)
 
 Push/PR procedure once access is available:
 
