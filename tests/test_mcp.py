@@ -62,6 +62,14 @@ def test_tools_resources_and_prompts_are_registered():
     resources = _run(server.mcp.list_resources())
     assert any("policy/public-works" in str(item.uri) for item in resources)
 
+    templates = _run(server.mcp.list_resource_templates())
+    template_uris = {str(item.uriTemplate) for item in templates}
+    assert {
+        "baladiya://municipality/{code}/budget",
+        "baladiya://funding-rounds/{round_id}",
+        "baladiya://projects/{proposal_id}/status",
+    } <= template_uris
+
 
 def test_qf_tool_is_deterministic():
     first = _structured(
