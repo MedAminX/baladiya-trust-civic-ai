@@ -1,18 +1,74 @@
+"""Legacy compatibility shim for the starter's "ZK" Web3 client.
+
+The original starter file computed a salted SHA-256 hash, labelled it
+"zero-knowledge", and — when Anvil was unreachable — returned a *fabricated*
+transaction hash while claiming a simulated network. Both behaviours were
+misleading and unsafe.
+
+This module now:
+
+* computes only an honest **salted SHA-256 commitment** (never a ZK proof);
+* never fabricates a transaction hash;
+* delegates real settlement anchoring to :mod:`web3_service`.
+
+New code should use ``web3_service.SettlementService``. This file exists only
+so that any external import of the old names fails loudly instead of silently
+pretending that a settlement happened.
 """
-Web3.py + Zero-Knowledge Salted Commitment Client for TuniSovereignLedger.sol
-Supports local Foundry Anvil (ChainID 31337) and public testnets (Polygon Amoy / Arbitrum Sepolia),
-with an automatic deterministic fallback when run offline.
-"""
+
+from __future__ import annotations
+
 import hashlib
-import os
-from web3 import Web3
+import warnings
+
+DOMAIN = "tunisovereign-legacy-quota-commitment-v1"
 
 
-def build_zk_salted_commitment(node_code: str, approved_units: float, max_quota: float, salt: str = "tunisovereign-zk-2026") -> str:
+def build_salted_commitment(
+    node_code: str,
+    approved_units: float,
+    max_quota: float,
+    salt: str = "",
+) -> str:
+    """Return a salted SHA-256 commitment for the legacy quota witness.
+
+    This is a commitment, **not** a zero-knowledge proof. A real range proof
+    would require a circuit, proving/verification keys and a verifier contract,
+    none of which exist in this project.
+    """
+
+    if not node_code.strip():
+        raise ValueError("node_code is required.")
+    if approved_units < 0 or max_quota < 0:
+        raise ValueError("approved_units and max_quota must be non-negative.")
     if approved_units > max_quota:
-        raise ValueError(f"ZK Range Constraint Violated: approved_units ({approved_units}) > max_quota ({max_quota})")
-    witness = f"{node_code}|{approved_units:.2f}|{max_quota:.2f}|{salt}"
+        raise ValueError(
+            f"Range constraint violated: approved_units ({approved_units}) > "
+            f"max_quota ({max_quota})"
+        )
+    witness = (
+        f"{DOMAIN}|{node_code.strip()}|{float(approved_units):.2f}|"
+        f"{float(max_quota):.2f}|{salt}"
+    )
     return "0x" + hashlib.sha256(witness.encode("utf-8")).hexdigest()
+
+
+def build_zk_salted_commitment(
+    node_code: str,
+    approved_units: float,
+    max_quota: float,
+    salt: str = "tunisovereign-zk-2026",
+) -> str:
+    """Deprecated name kept for compatibility. It is **not** zero-knowledge."""
+
+    warnings.warn(
+        "build_zk_salted_commitment() returns a salted SHA-256 commitment, not "
+        "a zero-knowledge proof. Use build_salted_commitment() or "
+        "web3_service.commitments.build_commitment_hash().",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return build_salted_commitment(node_code, approved_units, max_quota, salt)
 
 
 def anchor_commitment_on_anvil(
@@ -22,38 +78,27 @@ def anchor_commitment_on_anvil(
     approved_units: float,
     max_quota: float,
 ) -> dict:
-    rpc_url = os.getenv("WEB3_RPC_URL", "http://localhost:8545")
-    commitment_hash = build_zk_salted_commitment(node_code, approved_units, max_quota)
-    w3 = Web3(Web3.HTTPProvider(rpc_url))
+    """Refuse the legacy call instead of fabricating a blockchain receipt.
 
-    if w3.is_connected():
-        block_num = w3.eth.block_number
-        network_label = f"Foundry-Anvil-Live (ChainID {w3.eth.chain_id})"
-    else:
-        block_num = 1024
-        network_label = "Foundry-Anvil-Local (Simulated Offline Mode)"
+    The current ``TuniSovereignLedger`` anchors approved *settlement* records
+    (commitment, references, project code, amount) and has no quota function.
+    Use ``web3_service.SettlementService.settle()`` with a real settlement
+    request.
+    """
 
-    tx_hash = "0x" + hashlib.sha256(f"{commitment_hash}|{governorate}|{agent_thread_id}".encode("utf-8")).hexdigest()
-    return {
-        "zk_commitment_hash": commitment_hash,
-        "tx_hash": tx_hash,
-        "block_number": block_num,
-        "network": network_label,
-        "public_inputs": {
-            "governorate": governorate,
-            "approved_units": approved_units,
-            "max_quota": max_quota,
-            "range_proof_valid": approved_units <= max_quota,
-        },
-    }
+    raise NotImplementedError(
+        "anchor_commitment_on_anvil() is retired: it used to fabricate a tx hash "
+        "when Anvil was offline. Use web3_service.SettlementService with a real "
+        "SettlementRequest; a receipt is returned only after a mined, verified "
+        "transaction. A salted SHA-256 commitment is not a zero-knowledge proof."
+    )
 
 
 if __name__ == "__main__":
-    receipt = anchor_commitment_on_anvil(
+    commitment = build_salted_commitment(
         node_code="KAS-SBEITLA-PLOT-04",
-        governorate="Kasserine",
-        agent_thread_id="ds2-kasserine-2026-001",
         approved_units=3150.0,
         max_quota=4200.0,
+        salt="demo-only-salt",
     )
-    print("Anchored ZK Receipt:", receipt)
+    print("Salted SHA-256 commitment (NOT a zero-knowledge proof):", commitment)

@@ -1,0 +1,64 @@
+{
+  "network": {
+    "rpc_url": "http://127.0.0.1:8545",
+    "chain_id": 31337,
+    "latest_block": 4
+  },
+  "contract": {
+    "name": "TuniSovereignLedger",
+    "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "runtime_code_sha256": "0xa15a5f364e649f5ed3546183b92de13f974bebb8b8d5347b277e8061ff3f552b",
+    "abi_path": "contracts/abi/TuniSovereignLedger.json"
+  },
+  "deployment": {
+    "contract_name": "TuniSovereignLedger",
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "chain_id": 31337,
+    "transaction_hash": "0x4f0dda21e394ad6856e6d25b383c44e8fc2870bb60278b33cd6482f14aefd7d0",
+    "block_number": 1,
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "rpc_url": "http://127.0.0.1:8545",
+    "deployed_at": "2026-12-06T14:58:45+00:00",
+    "bytecode_sha256": "0xe67faf53f5958188e1472d92a3a8e206914e11c915d443d8b5997bf3a3a02f83",
+    "gas_used": 780850,
+    "status": 1,
+    "verified_code": true
+  },
+  "transaction": {
+    "hash": "0x5f751178d2494bce38c9fc5ece6f76d388f696abee29091bda40ac204a8e3d98",
+    "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "to": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "block_number": 2,
+    "block_hash": "0x1318685d86cace022780c864e4a73531b21ff589950fbe10b5d951ffa2d2588e",
+    "status": 1,
+    "gas_used": 296915,
+    "effective_gas_price": 1881507084,
+    "logs_count": 1
+  },
+  "events": [
+    {
+      "event": "SettlementRecorded",
+      "block_number": 2,
+      "transaction_hash": "0x5f751178d2494bce38c9fc5ece6f76d388f696abee29091bda40ac204a8e3d98",
+      "log_index": 0,
+      "args": {
+        "commitmentHash": "0x833d2ce7c04f19efe7cbfcca7a6490c5fe990534ac2584c551a6adcbb8719112",
+        "settlementReference": "0x8be41fadee95802789b559d9cd257811af75d79151757bed23b4dcc77b4bf063",
+        "approvalReference": "0xe65eff27e3a8f81412177ceb2d7c934b7948df3e315271bcf4043bd3583083c6",
+        "projectReference": "PROJECT-00021",
+        "amountMillimes": 1220025,
+        "recordedBy": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+        "recordedAt": 1796569134
+      }
+    }
+  ],
+  "on_chain_settlement": {
+    "commitment_hash": "0x833d2ce7c04f19efe7cbfcca7a6490c5fe990534ac2584c551a6adcbb8719112",
+    "settlement_reference": "0x8be41fadee95802789b559d9cd257811af75d79151757bed23b4dcc77b4bf063",
+    "approval_reference": "0xe65eff27e3a8f81412177ceb2d7c934b7948df3e315271bcf4043bd3583083c6",
+    "project_reference": "PROJECT-00021",
+    "amount_millimes": 1220025,
+    "recorded_at": 1796569134,
+    "recorded_by": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+  }
+}
