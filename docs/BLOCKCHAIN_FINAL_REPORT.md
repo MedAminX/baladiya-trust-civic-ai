@@ -230,9 +230,13 @@ python -m web3_service.cli settle --id 1001 --thread-id "baladiya-demo-001" `
 
 ## 10. Pull request
 
-Push `feature/blockchain` and open a PR against `integration` (not `main`):
+PR **#4** is open against `integration` (not `main`):
 
-`https://github.com/MedAminX/baladiya-trust-civic-ai/compare/integration...feature/blockchain?expand=1`
+`https://github.com/MedAminX/baladiya-trust-civic-ai/pull/4`
+
+- head: `feature/blockchain`
+- base: `integration`
+- state at creation: open / mergeable
 
 The branch must not be merged into `main` directly, and no other student's
 branch was modified.
