@@ -1,0 +1,55 @@
+{
+  "name": "Baladiya-Trust - High severity anomaly alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "baladiya-anomaly",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "3145ea03-e5db-462a-88eb-efd8ba02fa92",
+      "name": "Anomaly Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1bcecf89-0e8f-41b7-b7f3-e842c1fa1d3e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nif (!b || b.event !== 'anomaly.detected' || !['HIGH','CRITICAL'].includes(b.severity) || !Number.isInteger(b.municipality_id) || b.municipality_id < 1 || typeof b.alert_id !== 'string' || !/^ANOM-[0-9]+$/.test(b.alert_id) || typeof b.project_code !== 'string' || b.project_code.length > 24 || typeof b.score !== 'number' || !Number.isFinite(b.score) || b.score < 0 || b.score > 1 || typeof b.demo !== 'boolean' || typeof b.timestamp !== 'string' || !Number.isFinite(Date.parse(b.timestamp))) {\n  throw new Error('Invalid anomaly notification');\n}\nreturn [{json: {accepted: true, alert_id: b.alert_id, event: b.event, municipality_id: b.municipality_id, project_code: b.project_code, severity: b.severity, score: b.score, timestamp: b.timestamp, demo: b.demo, notification: `${b.demo ? '[DEMO] ' : ''}Municipal anomaly ${b.severity} - review required`, delivery: 'n8n execution log only'}}];"
+      },
+      "id": "a7924a89-486b-47c7-9e98-a66f75ba36b5",
+      "name": "Validate and prepare alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Anomaly Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and prepare alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false
+}
