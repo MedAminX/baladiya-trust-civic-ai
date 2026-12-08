@@ -102,15 +102,16 @@ def receive_events(municipality_id):
     if s.get("ws_socket") is None and now >= s.get("ws_retry", 0):
         try:
             sock = websocket.create_connection(
-            f"{WS}/ws/events/{municipality_id}/", timeout=10,
-            header=["Authorization: Bearer " + s.token], origin=ORIGIN,
+                f"{WS}/ws/events/{municipality_id}/", timeout=10,
+                header=["Authorization: Bearer " + s.token], origin=ORIGIN,
             )
-            sock.settimeout(0.25)
+            sock.settimeout(0.5)
             s.ws_socket = sock
             s.ws_group = municipality_id
             changed = True
-        except (OSError, websocket.WebSocketException):
-            s.ws_retry = now + 10
+        except (OSError, websocket.WebSocketException) as exc:
+            print("WebSocket connection error:", type(exc).__name__, flush=True)
+            s.ws_retry = time.monotonic() + 10
     sock = s.get("ws_socket")
     if sock is not None:
         try:
@@ -124,9 +125,10 @@ def receive_events(municipality_id):
                     changed = True
         except websocket.WebSocketTimeoutException:
             pass
-        except (OSError, websocket.WebSocketException, ValueError):
+        except (OSError, websocket.WebSocketException, ValueError) as exc:
+            print("WebSocket receive error:", type(exc).__name__, flush=True)
             close_socket()
-            s.ws_retry = now + 10
+            s.ws_retry = time.monotonic() + 10
     return changed
 
 

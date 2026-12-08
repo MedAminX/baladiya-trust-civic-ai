@@ -100,19 +100,25 @@ else:
     }
 
 
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
             "hosts": [
-                os.environ.get(
-                    "CHANNEL_REDIS_URL",
-                    "redis://127.0.0.1:6379/0"
-                )
+                {
+                    "address": os.environ.get(
+                        "CHANNEL_REDIS_URL",
+                        "redis://127.0.0.1:6379/0"
+                    ),
+                    "socket_timeout": None,
+                    "socket_connect_timeout": 10,
+                }
             ],
         },
     }
 }
+
 
 AUTH_USER_MODEL = "tunisovereign_core.StakeholderUser"
 
