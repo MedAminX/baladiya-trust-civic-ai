@@ -87,7 +87,8 @@ tunisovereign_ds2_starter_template/
 │   ├── TuniSovereignLedger.sol            # Solidity ^0.8.20 settlement anchor (access control, events)
 │   └── web3_zk_client.py                  # legacy shim; salted SHA-256 commitment (NOT zero-knowledge)
 ├── workflows/
-│   └── tunisovereign_n8n_boundary_workflow.json  # Ready-to-import n8n webhook & alert workflow
+│   ├── baladiya_anomaly_alert.json              # Active Track 4 anomaly alert workflow (POST /webhook/baladiya-anomaly)
+│   └── tunisovereign_n8n_boundary_workflow.json # Legacy starter n8n webhook & alert workflow
 ├── dashboard/
 │   └── streamlit_command_center.py        # Interactive Streamlit + Plotly Command-Center Dashboard
 ├── docker-compose.yml                     # Full containerized stack (Postgres 16, Redis 7, Anvil, n8n, UI)
@@ -186,7 +187,7 @@ Every student group (4 students) implements the unified 6-layer **Django 6** arc
 - **Week 3 (Nov 25 – Dec 1, 2026) — Cyclic `LangGraph` Agent & ZK Solidity Settlement:**
   Wire the 5-node `LangGraph` state machine with policy self-correction loops, compile and deploy `TuniSovereignLedger.sol` on local Foundry Anvil, and anchor salted SHA-256 / ZK range commitments via `Web3.py`.
 - **Week 4 (Dec 2 – Dec 8, 2026) — Command-Center Dashboard, `n8n` Boundary Automation & Packaging:**
-  Connect the live Governorate Map, Telemetry Charts, Agent Trace Console, and On-Chain Verifier in Streamlit/Web UI, import `workflows/tunisovereign_n8n_boundary_workflow.json`, record the 5–10 min `.mp4` demo video, and submit by **Tuesday, December 8, 2026 at 23:59**.
+  Connect the live Governorate Map, Telemetry Charts, Agent Trace Console, and On-Chain Verifier in Streamlit/Web UI, import `workflows/baladiya_anomaly_alert.json`, record the 5–10 min `.mp4` demo video, and submit by **Tuesday, December 8, 2026 at 23:59**.
 
 ## 📊 20-Point Evaluation Rubric Summary
 
@@ -228,19 +229,20 @@ Streamlit interroge Django via GraphQL et JWT, affiche les résultats avec Plotl
 Depuis la racine du dépôt, avec Docker Desktop démarré et un fichier `.env` local configuré à partir de `.env.example` (ne jamais versionner de secrets) :
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.student5.yml up -d db redis n8n-boundary
-docker compose -f docker-compose.yml -f docker-compose.student5.yml build backend
-docker compose -f docker-compose.yml -f docker-compose.student5.yml up -d --no-deps --no-build backend dashboard
-docker compose -f docker-compose.yml -f docker-compose.student5.yml ps
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
 ```
 
-Si l'image `baladiya-student5:local` existe et correspond au code courant, la reconstruction n'est pas nécessaire. Ne pas utiliser `down -v` sur une base contenant les données de démonstration. Docker Compose >= 2.24.4 est requis par les balises de fusion de la configuration complémentaire. L'overlay ne démarre pas automatiquement les services gRPC, Agent ou blockchain des autres étudiants.
+Si les images locales existent déjà et correspondent au code courant, utiliser simplement `docker compose up -d` sans reconstruction. Ne pas utiliser `down -v` sur une base contenant les données de démonstration ou le workflow `n8n` déjà importé. La configuration `docker-compose.yml` unifiée démarre les sept services : `db`, `redis`, `anvil-blockchain`, `backend`, `grpc-server`, `dashboard` et `n8n-boundary`.
 
 * Dashboard : http://127.0.0.1:8501
-* Django : http://127.0.0.1:8000
+* Django / GraphQL : http://127.0.0.1:8000 (GraphQL : /graphql/)
 * n8n : http://127.0.0.1:5678
+* gRPC : 127.0.0.1:50051
+* Anvil RPC : http://127.0.0.1:8545
 
-Sur une nouvelle base, créer un compte de démonstration via `docker compose -f docker-compose.yml -f docker-compose.student5.yml exec backend python manage.py createsuperuser`, puis charger les données de démonstration convenues avec l'équipe. Les données saisies précédemment sur le poste local ne sont pas incluses dans le code Git.
+Sur une nouvelle base, créer un compte de démonstration via `docker compose exec backend python backend/manage.py createsuperuser`, puis charger les données de démonstration convenues avec l'équipe. Les données saisies précédemment sur le poste local ne sont pas incluses dans le code Git.
 
 ## Interfaces et variables
 
