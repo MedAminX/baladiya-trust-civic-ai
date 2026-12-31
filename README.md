@@ -1,325 +1,242 @@
-# 🇹🇳 TuniSovereign-AI: Multi-Protocol Django 6, Agentic Swarms, MCP & Zero-Knowledge Blockchain Starter Template
+# Baladiya-Trust — Participatory Municipal Budgeting & Public-Works Oversight Platform
 
-> **Official DS2 Capstone Starter Template (Academic Year 2026–2027)**  
-> **Course:** *AI Engineering and Software Architecture in the Era of AI and AI Agents*  
-> **Target Audience:** 3rd Year Licence in Business Intelligence (`3-BI`) & Business Information Systems (`3-BIS`)  
-> **Institution:** Higher Institute of Management of Tunis (**ISG Tunis**) — University of Tunis  
-> **Prepared by:** Chaouki Bayoudhi  
-> **Core Stack:** Python 3.11+ · Django 6 · DRF · Strawberry GraphQL · gRPC (`proto3`) · IsolationForest · FastMCP · LangGraph · Solidity (`Foundry Anvil`) · Web3.py · n8n · Streamlit
-
-## 📅 Key Academic Dates (DS2 2026–2027)
-
-| Milestone | Date & Time | Details |
-| :--- | :--- | :--- |
-| **Project Kickoff** | **Tuesday, November 10, 2026** | Start of the 4-Week Engineering Schedule |
-| **Final Submission Deadline** | **Tuesday, December 8, 2026 at 23:59 (Tunis Time)** | Submit single `.zip` or `.rar` archive to `homework.isg@gmail.com` |
-| **In-Class Oral Defenses** | **Wednesday, Dec 9 – Friday, Dec 11, 2026** | Live code walkthrough, parameter modification & individual Q&A |
-
-## 🏗️ System Architecture Overview
-
-**TuniSovereign-AI** is a 6-layer service-oriented and agentic reference architecture designed for Tunisian public-interest infrastructure across interior and coastal governorates (*Kasserine, Sidi Bouzid, Gafsa, Kairouan, Tozeur, Sfax, Béja*).
-
-```text
-+---------------------------------------------------------------------------------------------------+
-|                   LAYER 6: PROGRAMMATIC COMMAND CENTER & BOUNDARY AUTOMATION                      |
-|     Streamlit + Plotly Geospatial Cockpit (Port 8501)  |  n8n Boundary Webhook Workflows (5678)   |
-+-------------------------------------------+-------------------------------------------------------+
-                                            |
-                    REST (JSON) / Strawberry GraphQL (/graphql/) / WebSockets
-                                            v
-+---------------------------------------------------------------------------------------------------+
-|                 LAYER 1: MULTI-PROTOCOL DJANGO 6 CORE & CUSTOM JWT RBAC GATEWAY                   |
-|  - StakeholderUser (4 Roles: COOP_MEMBER, REGIONAL_AUDITOR, NATIONAL_ADMIN, AGENT_SERVICE)        |
-|  - DRF ViewSets + Custom SimpleJWT Claims (role, governorate, wallet_address)                     |
-|  - Strawberry GraphQL Schema + DataLoader Batching (Zero N+1 SQL Queries)                         |
-|  - gRPC Binary Servicer (proto3 on Port 50051) <--- Tunisian Diurnal Sensor Simulator (HMAC-SHA)  |
-+-------------------+-----------------------------------+-------------------------------------------+
-                    |                                   |
-                    v                                   v
-+---------------------------------------+   +-------------------------------------------------------+
-| LAYER 2: DUAL ML ANOMALY & FORECAST   |   | LAYER 3 & 4: STATEFUL LANGGRAPH AGENT + FASTMCP       |
-| - IsolationForest + Rolling Z-Score   |   | - Cyclic StateGraph (Intake -> Anomaly -> MCP Tool    |
-| - Diurnal Semi-Arid / Cold-Chain Sim  |   |   -> Policy Self-Correction Gate -> ZK Prover)        |
-| - Precision / Recall / F1 Harness     |   | - FastMCP Server (@mcp.resource & @mcp.tool)          |
-+---------------------------------------+   | - 3 Modular Skills (Darja NLP, Anomaly, ZK Web3)      |
-                                            +---------------------------+---------------------------+
-                                                                        |
-                                                       Web3.py + Salted SHA-256 Witness
-                                                                        v
-+---------------------------------------------------------------------------------------------------+
-|              LAYER 5: ZERO-KNOWLEDGE PRIVACY COMMITMENTS & SOLIDITY SMART CONTRACT                |
-|  TuniSovereignLedger.sol on Local Foundry Anvil (Port 8545, ChainID 31337) or Polygon Amoy        |
-|  Verifies: approved_units <= max_quota on-chain without exposing private citizen/plot coordinates |
-+---------------------------------------------------------------------------------------------------+
-```
-
-> **Student 4 implementation note.** The delivered settlement layer anchors
-> approved settlement references with **salted SHA-256 commitments**. It does
-> **not** implement a zero-knowledge circuit or verifier, and no transaction
-> contains a ZK proof. See `docs/BLOCKCHAIN.md`,
-> `docs/BLOCKCHAIN_PRIVACY.md` and `docs/BLOCKCHAIN_INTEGRATION.md` for the
-> implemented contract, Web3.py service, real Anvil evidence and integration
-> contract.
-
-## 📂 Repository Structure
-
-```text
-tunisovereign_ds2_starter_template/
-├── backend/
-│   └── tunisovereign_core/
-│       ├── models.py                      # 7 core Django 6 ORM models & custom StakeholderUser
-│       ├── api_rest.py                    # DRF ViewSets, custom SimpleJWT claims & Darja webhook
-│       ├── schema_graphql.py              # Strawberry GraphQL schema with DataLoader batching
-│       └── ml_anomaly.py                  # IsolationForest + Rolling Z-Score & Precision/Recall/F1 harness
-├── protos/
-│   └── tunisovereign.proto                # Contract-first Protocol Buffers (proto3) specification
-├── grpc_service/
-│   └── server.py                          # Binary gRPC server (StreamTelemetry & TriggerUrgentAudit)
-├── simulator/
-│   └── tunisian_simulator.py              # Multi-governorate diurnal telemetry & anomaly stream generator
-├── mcp_server/
-│   └── tunisovereign_mcp.py               # Official Python FastMCP server (@mcp.resource & @mcp.tool)
-├── agent/
-│   ├── langgraph_agent.py                 # 5-node stateful LangGraph StateGraph orchestration loop
-│   └── skills/
-│       └── tunisovereign_skills.py        # 3 modular skills: DarjaDialectParser, TelemetryAnomaly, ZKSettlement
-├── contracts/
-│   ├── TuniSovereignLedger.sol            # Solidity ^0.8.20 settlement anchor (access control, events)
-│   └── web3_zk_client.py                  # legacy shim; salted SHA-256 commitment (NOT zero-knowledge)
-├── workflows/
-│   ├── baladiya_anomaly_alert.json              # Active Track 4 anomaly alert workflow (POST /webhook/baladiya-anomaly)
-│   └── tunisovereign_n8n_boundary_workflow.json # Legacy starter n8n webhook & alert workflow
-├── dashboard/
-│   └── streamlit_command_center.py        # Interactive Streamlit + Plotly Command-Center Dashboard
-├── docker-compose.yml                     # Full containerized stack (Postgres 16, Redis 7, Anvil, n8n, UI)
-├── Dockerfile                             # Python 3.11 container image definition
-├── requirements.txt                       # Python dependencies anchored on Django >= 6.0
-├── .env.example                           # Environment template for Django, Postgres, Groq/Ollama & Web3
-└── LICENSE                                # MIT License
-```
-
-## 🚀 Quickstart Guide
-
-### Option A: Containerized Stack with Docker Compose
-
-1. **Copy the environment template:**
-   ```bash
-   cp .env.example .env
-   ```
-
-2. **Build and launch all services (PostgreSQL 16, Redis 7, Foundry Anvil EVM, n8n, and Streamlit Cockpit):**
-   ```bash
-   docker compose up --build
-   ```
-
-3. **Access running endpoints:**
-   - **Streamlit Command Center:** `http://localhost:8501`
-   - **Foundry Anvil Local EVM RPC:** `http://localhost:8545` (`ChainID: 31337`)
-   - **n8n Boundary Workflow Editor:** `http://localhost:5678`
-
-### Option B: Local Python Virtual Environment (Step-by-Step Verification)
-
-1. **Create and activate a virtual environment:**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-2. **Compile the Protocol Buffers (`proto3`) schema into Python gRPC stubs:**
-   ```bash
-   python -m grpc_tools.protoc \
-     -I./protos \
-     --python_out=./grpc_service \
-     --grpc_python_out=./grpc_service \
-     ./protos/tunisovereign.proto
-   ```
-
-3. **Run the Tunisian Governorate Telemetry Simulator:**
-   ```bash
-   python simulator/tunisian_simulator.py
-   ```
-
-4. **Run the `IsolationForest` ML Anomaly Benchmark (`Precision`, `Recall`, `F1-Score`):**
-   ```bash
-   python backend/tunisovereign_core/ml_anomaly.py
-   ```
-   *Sample Output:*
-   ```text
-   ML Anomaly Evaluation Metrics: {'samples': 500, 'injected_anomalies': 40, 'detected_anomalies': 40, 'precision': 0.875, 'recall': 0.875, 'f1_score': 0.875}
-   ```
-
-5. **Execute the End-to-End Stateful `LangGraph` Agent + `FastMCP` + ZK Blockchain Settlement Loop:**
-   ```bash
-   python agent/langgraph_agent.py
-   ```
-   *Sample Output:*
-   ```text
-   [TuniSovereign-AI Agent | Thread ds2-kasserine-2026-001] Parsed Darja request for Kasserine (Node KAS-SBEITLA-PLOT-04). Anomaly status: CRITICAL (confidence=0.841). MCP approved 3200.0 units (<= 4200.0 max quota). Anchored ZK Commitment 0x7b98ec43b497351b... in Tx 0x3f8a901c2d4e6f8a...
-   ```
-
-6. **Launch the Interactive Command-Center Cockpit:**
-   ```bash
-   streamlit run dashboard/streamlit_command_center.py
-   ```
-
-## 🌍 The 8 Tunisian National Impact Tracks
-
-Every student group (4 students) implements the unified 6-layer **Django 6** architecture applied to **Track 01 (Default Flagship)** or one of the 8 Tunisian National Impact Tracks:
-
-| Track | Code Name | Tunisian Socio-Economic Domain & Core Mission |
-| :---: | :--- | :--- |
-| **Track 01** | **TunicChain-Sovereign** *(Flagship)* | Autonomous ZK Water, SONEDE/GDA Aquifer & Agricultural Cooperative Network for Interior Governorates |
-| **Track 02** | **PharmaSovereign-TN** | Autonomous ZK Drug Authenticity, PCT Cold-Chain Telemetry & Anti-Shortage Protocol |
-| **Track 03** | **TuniRemit-DAO** | Autonomous Diaspora Remittance-to-Capital Swarm & Regional Micro-Syndicate Engine |
-| **Track 04** | **Baladiya-Trust** | Participatory Municipal Budgeting, Quadratic Funding & Geo-Verified Public Works Engine |
-| **Track 05** | **Tunihara-MedGuard** | Predictive CNAM Subsidized Chronic-Care Medication Guard & Epidemiological Forecaster |
-| **Track 06** | **TuniSkill-DID** | Autonomous University-to-Industry Skills-Mismatch Auditor & W3C Verifiable Credential Marketplace |
-| **Track 07** | **SolarSouk-STEG** | Autonomous Agrivoltaic & Rooftop Solar Micro-Grid Balancing & ZK Carbon-Credit Cooperative |
-| **Track 08** | **SoukElFallah-FairTrade** | Autonomous Olive-Oil, Dates & Cereal Anti-Speculation, Price-Stabilization & Export Traceability |
-
-## 🗓️ Structured 4-Week Engineering Roadmap (Nov 10 – Dec 8, 2026)
-
-- **Week 1 (Nov 10 – Nov 17, 2026) — Multi-Protocol Django 6 Foundation (`REST + GraphQL + gRPC + Auth`):**
-  Initialize PostgreSQL/Redis in `docker-compose.yml`, custom `StakeholderUser` (4 roles), UML Class & Sequence Diagrams, custom `SimpleJWT` endpoints, DRF ViewSets, Strawberry GraphQL with `DataLoader`, and `grpcio` telemetry ingestion.
-- **Week 2 (Nov 18 – Nov 24, 2026) — ML Anomaly Engine, Custom `FastMCP` Server & Modular Skills:**
-  Implement `IsolationForest` + Rolling Statistical Z-Score anomaly detection with Precision/Recall/F1 evaluation, expose domain `@mcp.resource()` and `@mcp.tool()` endpoints via `FastMCP`, and unit-test the 3 modular Agent Skills.
-- **Week 3 (Nov 25 – Dec 1, 2026) — Cyclic `LangGraph` Agent & ZK Solidity Settlement:**
-  Wire the 5-node `LangGraph` state machine with policy self-correction loops, compile and deploy `TuniSovereignLedger.sol` on local Foundry Anvil, and anchor salted SHA-256 / ZK range commitments via `Web3.py`.
-- **Week 4 (Dec 2 – Dec 8, 2026) — Command-Center Dashboard, `n8n` Boundary Automation & Packaging:**
-  Connect the live Governorate Map, Telemetry Charts, Agent Trace Console, and On-Chain Verifier in Streamlit/Web UI, import `workflows/baladiya_anomaly_alert.json`, record the 5–10 min `.mp4` demo video, and submit by **Tuesday, December 8, 2026 at 23:59**.
-
-## 📊 20-Point Evaluation Rubric Summary
-
-| Section | Architectural Component | Points |
-| :--- | :--- | :---: |
-| **1** | **UML Modeling & Architectural Justification** (Class Diagram, Sequence Diagram, Protocol & Agent Comparison Matrices) | **2.50** |
-| **2** | **Django 6 Core, Custom JWT RBAC & Multi-Protocol API Layer** (DRF REST + Strawberry GraphQL `DataLoader` + `gRPC` `proto3`) | **4.00** |
-| **3** | **ML Anomaly Detection & Forecasting Engine** (`IsolationForest` + Z-Score/Forecasting + Precision/Recall/F1 Benchmark) | **2.50** |
-| **4** | **Stateful `LangGraph` Loop, Custom `FastMCP` Server & 3 Modular Agent Skills** | **3.00** |
-| **5** | **Blockchain Smart Contract (`TuniSovereignLedger.sol`) & Zero-Knowledge Privacy Layer** | **1.50** |
-| **6** | **Programmatic Dashboard, Real-Time Streaming, `n8n` Boundary Automation & Docker Reproducibility** | **1.50** |
-| **7** | **Individual Oral Defense, Live Code Walkthrough & Q&A Mastery** | **5.00** |
-| **Total** | **DS2 Capstone Total Score** | **20.00** |
-
-## 📬 Submission Instructions
-
-Send a single compressed archive (`.zip` or `.rar`) to **`homework.isg@gmail.com`** before **Tuesday, December 8, 2026 at 23:59 (Tunis Time)** with the subject line:
-```text
-[DS2 2026-2027 - Track #X] Track Name - [Section: BI1/BI2/BIS1/BIS2] - [Group Number & Members]
-```
-Your archive must include:
-1. Complete executable source code, `docker-compose.yml`, and `README.md`.
-2. Presentation slides (`.pptx` and `.pdf`) containing your UML diagrams, architecture diagrams, comparison matrices, screenshots, and F1 evaluation metrics.
-3. A 5–10 minute end-to-end demonstration video (`.mp4`).
-
-**Author & Coordinator:** Chaouki Bayoudhi — Higher Institute of Management of Tunis (ISG Tunis), University of Tunis.
-
----
-# Baladiya-Trust — Étudiant 5 : intégration et tableau de bord
-
-DS2 — Track 4 — ISG Tunis. Branche de contribution : `feature/dashboard-realtime`.
+Baladiya-Trust is a multi-protocol civic-governance platform built on Django 6 for Tunisian municipalities. Citizens submit public-works proposals in Tunisian Darja, French, or Arabic; the platform clusters similar proposals, computes deterministic cost estimates and Quadratic Funding allocations, ingests field inspection events over gRPC, detects execution anomalies with IsolationForest + Rolling Z-Score, runs a stateful LangGraph agent connected to a FastMCP server behind a mandatory human-approval gate, anchors salted SHA-256 settlement commitments on a Solidity contract (Foundry Anvil), triggers n8n boundary alerts, and renders live updates in a Streamlit command center.
 
 ## Architecture
 
-Streamlit interroge Django via GraphQL et JWT, affiche les résultats avec Plotly et Folium, et utilise les notifications Channels/Redis pour demander une nouvelle lecture. Une actualisation périodique de secours est prévue. Django envoie les alertes HIGH/CRITICAL à un webhook n8n authentifié. PostgreSQL est la source des données.
+1. **Django 6 Core & REST/JWT API (`backend/`)** — Normalized domain models, 4-role `StakeholderUser` RBAC (`COOP_MEMBER`, `REGIONAL_AUDITOR`, `NATIONAL_ADMIN`, `AGENT_SERVICE`), SimpleJWT auth, deterministic budgeting/Quadratic Funding rules, PII isolation (e.g., hiding `submitted_by` in public proposal responses), and REST endpoints under `/api/v1/`.
+2. **Strawberry GraphQL & Real-Time Channels (`backend/tunisovereign_core/`)** — Authenticated `/graphql/` endpoint with DataLoaders and pagination, plus Redis-backed Django Channels WebSockets (`/ws/events/<municipality_id>/`).
+3. **gRPC Service, Simulator & ML Anomaly Engine (`protos/`, `grpc_service/`, `simulator/`, `backend/tunisovereign_core/ml_anomaly.py`)** — Contract-first `proto3` `PublicWorksInspectionService` (Unary + Client-Streaming RPCs on port `50051`), deterministic Tunisian municipal inspection simulator (all coordinates flagged `location_is_simulated=true`), and hybrid `IsolationForest` + Rolling Z-Score + auditable deterministic rules.
+4. **LangGraph Agent, FastMCP Server & Skills (`agent/baladiya/`, `mcp_server/`)** — Typed stateful workflow with PostgreSQL checkpointing (`PostgresSaver`) and human-approval interrupts (`AWAITING_HUMAN_APPROVAL`), Groq inference with explicit mock mode, `FastMCP` server (`baladiya_treasury_mcp.py`), and 3 modular skills (`DarjaProposalClustererSkill`, `QuadraticFundingMathSkill`, `ZKSoulboundResidencyVoterSkill`).
+5. **Blockchain Settlement Layer (`contracts/`, `web3_service/`)** — Solidity `^0.8.20` contract `TuniSovereignLedger.sol` tested with Foundry and deployed on local Foundry Anvil (`chain_id: 31337`) via `web3_service`.
+6. **Dashboard & Boundary Automation (`dashboard/`, `workflows/`, `docker-compose.yml`)** — Streamlit + Plotly + Folium command center with WebSocket refresh and fallback polling, plus self-hosted n8n webhook workflow (`workflows/baladiya_anomaly_alert.json`) for `HIGH`/`CRITICAL` anomaly alerts.
 
-## Démarrage local avec Docker
+> **Privacy & Cryptography Note:** The delivered blockchain layer stores **salted SHA-256 commitments** (`commitment_hash`) bound to approved settlement references with zero personal data on-chain. It does **not** implement a zero-knowledge circuit or ZK proof verifier. See `docs/BLOCKCHAIN.md` and `docs/BLOCKCHAIN_PRIVACY.md` for details.
 
-Depuis la racine du dépôt, avec Docker Desktop démarré et un fichier `.env` local configuré à partir de `.env.example` (ne jamais versionner de secrets) :
+## Repository Structure
+
+```text
+baladiya-trust-civic-ai/
+|-- backend/
+|   |-- manage.py
+|   |-- tunisovereign_project/
+|   |   |-- asgi.py                        # HTTP + Django Channels WebSocket router
+|   |   |-- settings.py                    # PostgreSQL 16, Redis Channels, SimpleJWT
+|   |   |-- urls.py                        # /admin/, /api/, /graphql/
+|   |   `-- wsgi.py
+|   `-- tunisovereign_core/
+|       |-- admin.py
+|       |-- api_rest.py                    # DRF ViewSets, JWT endpoints, inspection ingest
+|       |-- apps.py
+|       |-- consumers.py                   # Authenticated WebSocket consumers
+|       |-- exceptions.py
+|       |-- migrations/0001_initial.py
+|       |-- ml_anomaly.py                  # IsolationForest + Rolling Z-Score & evaluation
+|       |-- models.py                      # Domain ORM models & StakeholderUser
+|       |-- n8n_notifications.py           # Outbound anomaly webhook notifications
+|       |-- permissions.py                 # 4-role RBAC permissions
+|       |-- realtime.py                    # Channel event publishers
+|       |-- routing.py                     # WebSocket URL patterns
+|       |-- schema_graphql.py              # Strawberry GraphQL schema + DataLoaders
+|       |-- serializers.py                 # DRF serializers & PII filtering
+|       |-- services.py                    # Cost estimation, Quadratic Funding & domain rules
+|       |-- tests.py                       # Django REST/JWT/RBAC/business-logic tests
+|       `-- urls.py
+|-- protos/
+|   `-- tunisovereign.proto                # proto3 contract (PublicWorksInspectionService)
+|-- grpc_service/
+|   |-- server.py                          # gRPC server (port 50051)
+|   |-- client.py                          # Unary & streaming demo client
+|   |-- tunisovereign_pb2.py               # Generated protobuf stubs
+|   `-- tunisovereign_pb2_grpc.py
+|-- simulator/
+|   |-- tunisian_simulator.py              # Reproducible public-works inspection generator
+|   `-- data/                              # Generated CSV, JSON & saved joblib model
+|-- agent/baladiya/
+|   |-- SKILL.md                           # Agent context harness
+|   |-- api.py, cli.py, config.py, contracts.py, data_source.py, dependencies.py
+|   |-- graph.py, nodes.py, state.py       # Stateful LangGraph workflow & checkpointer
+|   |-- llm.py                             # Groq integration with explicit mock mode
+|   |-- services.py, settlement.py
+|   `-- skills/
+|       |-- base.py
+|       |-- darja_proposal_clusterer.py
+|       |-- quadratic_funding.py
+|       `-- zk_soulbound_residency_voter.py
+|-- mcp_server/
+|   `-- baladiya_treasury_mcp.py           # FastMCP server (resources, prompts, tools)
+|-- contracts/
+|   |-- TuniSovereignLedger.sol            # Solidity ^0.8.20 settlement anchor contract
+|   |-- abi/TuniSovereignLedger.json
+|   |-- deployments/                       # chain-31337.json & latest.json
+|   |-- script/Deploy.s.sol
+|   |-- test/TuniSovereignLedger.t.sol     # Foundry unit test suite (21 tests)
+|   `-- web3_zk_client.py                  # Legacy commitment helper shim
+|-- web3_service/                          # Web3.py client, bridge, CLI, deployment & commitments
+|-- scripts/
+|   `-- collect_blockchain_evidence.py
+|-- dashboard/
+|   `-- streamlit_command_center.py        # Streamlit + Plotly + Folium + WebSocket UI
+|-- workflows/
+|   |-- baladiya_anomaly_alert.json        # Active n8n anomaly alert workflow
+|   `-- tunisovereign_n8n_boundary_workflow.json # Legacy starter template workflow
+|-- tests/                                 # Pytest suite (gRPC/ML, agent, MCP, skills, Web3, PG)
+|-- docs/                                  # Architecture, contracts, UML, guides & evidence
+|-- AGENTS.md
+|-- Dockerfile
+|-- docker-compose.yml                     # Unified 7-service stack
+|-- foundry.toml
+|-- pytest.ini
+|-- requirements.txt
+|-- requirements-agent.txt
+`-- .env.example
+```
+
+## Quickstart with Docker Compose
+
+> Commands below use PowerShell (Windows) syntax; on Linux/macOS adapt them to your shell (`cp` instead of `Copy-Item`, `export VAR=value` instead of `$env:VAR="value"`).
+
+From the repository root, with Docker Desktop running:
+
+1. Create your local `.env` from `.env.example` (never commit `.env` or secrets):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+   For production-grade JWT signing (and to silence `InsecureKeyLengthWarning`), set `DJANGO_SECRET_KEY` to at least 32 characters.
+
+2. Validate, build, and start all 7 services (`db`, `redis`, `anvil-blockchain`, `backend`, `grpc-server`, `dashboard`, `n8n-boundary`):
+   ```powershell
+   docker compose config --quiet
+   docker compose up --build -d
+   docker compose ps
+   ```
+   When images are already built, start with `docker compose up -d`.
+
+3. Create an admin account on a fresh database (optional, for exploring the dashboard):
+   ```powershell
+   docker compose exec backend python backend/manage.py createsuperuser --username admin
+   ```
+
+4. Stop containers without deleting database or n8n data (avoid `-v` if you want to keep demo data):
+   ```powershell
+   docker compose down
+   ```
+
+### Exposed Local Endpoints
+
+- **Streamlit Command Center:** `http://127.0.0.1:8501`
+- **Django REST API:** `http://127.0.0.1:8000` (`POST /api/auth/login/`, `GET /api/auth/me/`, `/api/v1/...`)
+- **Strawberry GraphQL:** `http://127.0.0.1:8000/graphql/` (`Authorization: Bearer <access_token>`)
+- **WebSocket Events:** `ws://127.0.0.1:8000/ws/events/<municipality_id>/`
+- **gRPC Service:** `127.0.0.1:50051`
+- **Foundry Anvil RPC:** `http://127.0.0.1:8545` (`chain_id: 31337`)
+- **n8n Editor & Webhook:** `http://127.0.0.1:5678` (`POST /webhook/baladiya-anomaly`)
+
+## Environment Variables & n8n Setup
+
+Key variables configured via `.env` / `docker-compose.yml`:
+
+- `CHANNEL_REDIS_URL` — `redis://127.0.0.1:6379/0` locally, `redis://redis:6379/0` in Compose.
+- `DASHBOARD_API_URL`, `DASHBOARD_WS_URL`, `DASHBOARD_WS_ORIGIN` — Backend HTTP/WebSocket addresses used by Streamlit.
+- `N8N_ALERT_URL` — `http://127.0.0.1:5678/webhook/baladiya-anomaly` locally, `http://n8n-boundary:5678/webhook/baladiya-anomaly` in Compose.
+- `N8N_ALERT_TOKEN` — Shared secret sent as `X-Baladiya-Token` header for authenticated outbound Django alerts.
+
+On a fresh n8n volume, open `http://127.0.0.1:5678`, import `workflows/baladiya_anomaly_alert.json`, configure the webhook authentication (`Header Auth` with `X-Baladiya-Token` matching `N8N_ALERT_TOKEN`, or `None` for local manual testing), and publish the workflow.
+
+### Real-Time WebSocket Events
+
+Payload shape: `{"event": "project.progress.updated", "municipality_id": 1, "timestamp": "<ISO-8601>"}`.
+Published by Django signals: `proposal.created`, `project.progress.updated`, `inspection.received`, `anomaly.detected`, `agent.status.updated`. The `settlement.confirmed` event is part of the shared contract and remains pending wiring after on-chain confirmation.
+
+## Local Development & Verification
+
+### 1. Django Unit Tests & ML Evaluation
 
 ```powershell
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
+$env:USE_SQLITE_FOR_TESTS="True"
+python backend/manage.py test tunisovereign_core.tests -v 2
+$env:USE_SQLITE_FOR_TESTS="False"
+
+python backend/tunisovereign_core/ml_anomaly.py
 ```
 
-Si les images locales existent déjà et correspondent au code courant, utiliser simplement `docker compose up -d` sans reconstruction. Ne pas utiliser `down -v` sur une base contenant les données de démonstration ou le workflow `n8n` déjà importé. La configuration `docker-compose.yml` unifiée démarre les sept services : `db`, `redis`, `anvil-blockchain`, `backend`, `grpc-server`, `dashboard` et `n8n-boundary`.
+Latest verified ML metrics (`baladiya-anomaly-v1`, 480 train / 480 eval samples, 72 injected anomalies):
+- **Precision:** `0.6316` | **Recall:** `1.0` | **F1-Score:** `0.7742`
+- **Confusion Matrix:** `TP=72`, `FP=42`, `TN=366`, `FN=0`
 
-* Dashboard : http://127.0.0.1:8501
-* Django / GraphQL : http://127.0.0.1:8000 (GraphQL : /graphql/)
-* n8n : http://127.0.0.1:5678
-* gRPC : 127.0.0.1:50051
-* Anvil RPC : http://127.0.0.1:8545
+### 2. Pytest Suite (gRPC/ML, LangGraph, FastMCP, Skills, Web3 Service)
 
-Sur une nouvelle base, créer un compte de démonstration via `docker compose exec backend python backend/manage.py createsuperuser`, puis charger les données de démonstration convenues avec l'équipe. Les données saisies précédemment sur le poste local ne sont pas incluses dans le code Git.
+Use `python -m pytest` (recommended on Windows if the virtual environment folder was moved):
 
-## Interfaces et variables
-
-* `POST /api/auth/login/` : jeton JWT d'accès ; `GET /api/auth/me/` : profil.
-* `POST /graphql/` : en-tête `Authorization: Bearer <access\_token>` ; authentification par session également prévue avec CSRF.
-* `ws://127.0.0.1:8000/ws/events/<municipality\_id>/` : même en-tête JWT et origine autorisée. Dans Compose, Streamlit utilise le nom de service `backend`.
-* `POST /webhook/baladiya-anomaly` : webhook n8n, en-tête `X-Baladiya-Token`.
-* `CHANNEL\_REDIS\_URL` : `redis://127.0.0.1:6379/0` en local ; `redis://redis:6379/0` dans Compose.
-* `DASHBOARD\_API\_URL`, `DASHBOARD\_WS\_URL`, `DASHBOARD\_WS\_ORIGIN` : adresses du backend ; l'overlay fournit les valeurs internes Docker.
-* `N8N\_ALERT\_URL` : `http://127.0.0.1:5678/webhook/baladiya-anomaly` en local ; URL interne `http://n8n-boundary:5678/webhook/baladiya-anomaly` dans Compose.
-* `N8N\_ALERT\_TOKEN` : secret aléatoire local, identique à la credential Header Auth n8n.
-
-Exemple de requête GraphQL (pagination limitée à 100 municipalités par appel) :
-
-```graphql
-query {
-  municipalities(limit: 1, offset: 0) {
-    id name
-    budgets { fiscalYear totalEnvelopeTnd }
-    projects { projectCode status overallProgressPct anomalies { severity anomalyScore } }
-  }
-}
+```powershell
+python -m pytest -v
 ```
 
-Les requêtes détaillées `DIRECTORY`, `DETAIL` et `OPERATIONS` sont dans `dashboard/streamlit\_command\_center.py`. Les DataLoaders sont associés à la requête. Le périmètre proposé est municipal pour COOP\_MEMBER et AGENT\_SERVICE, régional pour REGIONAL\_AUDITOR, global pour NATIONAL\_ADMIN et superutilisateur. Les détails agent/approbations sont réservés aux rôles opérationnels autorisés. Cette politique GraphQL doit être harmonisée avec les API REST par l'équipe.
+### 3. Live PostgreSQL Checkpointing & Foundry Anvil Tests
 
-## Événements temps réel
+With `db` and `anvil-blockchain` running (`docker compose up -d db anvil-blockchain`):
 
-Format : `{"event":"project.progress.updated","municipality\_id":1,"timestamp":"<ISO-8601>"}`. Événements publiés par les signaux Django : `proposal.created`, `project.progress.updated`, `inspection.received`, `anomaly.detected`, `agent.status.updated`. `settlement.confirmed` est prévu au contrat mais doit encore être raccordé au service blockchain après validation effective de la transaction. Aucun paiement n'est déclenché par le dashboard.
+```powershell
+# PostgreSQL migrations & LangGraph checkpoint persistence
+python backend/manage.py migrate
+$env:BALADIYA_TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/tunisovereign_db"
+python -m pytest tests/test_checkpoint_postgres.py -v
+Remove-Item Env:BALADIYA_TEST_DATABASE_URL
 
-## Workflow n8n
+# Foundry build & Solidity unit tests (21/21 passing)
+docker run --rm --entrypoint forge -v "${PWD}:/workspace" -w /workspace ghcr.io/foundry-rs/foundry:latest build
+docker run --rm --entrypoint forge -v "${PWD}:/workspace" -w /workspace ghcr.io/foundry-rs/foundry:latest test -vvv
 
-Importer `workflows/baladiya\_anomaly\_alert.json`, créer une credential Header Auth (`X-Baladiya-Token`), enregistrer le même secret dans `.env` et publier le workflow. Le webhook accepte POST uniquement. Le résultat est enregistré dans l'historique des exécutions n8n ; aucun e-mail externe n'est envoyé. Les notifications sont best effort, sans garantie de livraison ni file de reprise durable.
+# Deploy to local Anvil & run live Web3 round-trip tests (2/2 passing)
+$env:WEB3_RPC_URL="http://127.0.0.1:8545"
+$env:WEB3_CHAIN_ID="31337"
+# Use the Anvil default account #0 private key printed by `anvil` on startup (local test account only, never a real key)
+$env:WEB3_PRIVATE_KEY="<anvil-default-account-0-key>"
+$deployJson = python -m web3_service.cli deploy
+$env:WEB3_CONTRACT_ADDRESS = ($deployJson | ConvertFrom-Json).contract_address
+$env:BALADIYA_LIVE_BLOCKCHAIN="1"
+python -m pytest tests/test_blockchain_live.py -v
+Remove-Item Env:BALADIYA_LIVE_BLOCKCHAIN, Env:WEB3_PRIVATE_KEY, Env:WEB3_CONTRACT_ADDRESS, Env:WEB3_RPC_URL, Env:WEB3_CHAIN_ID -ErrorAction SilentlyContinue
+```
 
-## Résultats observés le 8 décembre 2026
+### 4. gRPC Client & Stub Regeneration
 
-|Contrôle|Résultat|
-|-|-|
-|Tests GraphQL JWT/RBAC/pagination/DataLoader|11/11 réussis, 33,917 s|
-|SQL municipalités/budgets|2 requêtes pour 1, 2 et 3 municipalités (hors authentification)|
-|Redis|Envoi/réception de message réussi|
-|WebSocket serveur|Connexion JWT et réception de `project.progress.updated` réussies ; refus anonyme testé|
-|WebSocket client Python local|Connexion réussie pour la municipalité 1|
-|n8n|Rejeu de l'anomalie de démonstration accepté : HIGH, score 0,65|
-|Docker|Image construite ; backend, dashboard, db, redis et n8n démarrés|
-|Dashboard Docker|Lecture GraphQL et affichage des indicateurs Kasserine vérifiés|
+```powershell
+# Test running gRPC server container
+python grpc_service/client.py --target 127.0.0.1:50051
 
-Commande de reproduction des tests GraphQL : `python backend/manage.py test tunisovereign\_core.test\_graphql\_security -v 2` depuis la racine dans un environnement local configuré. Cette mesure N+1 concerne uniquement les budgets, pas l'ensemble du schéma.
+# Regenerate stubs if protos/tunisovereign.proto changes
+python -m grpc_tools.protoc -I./protos --python_out=./grpc_service --grpc_python_out=./grpc_service ./protos/tunisovereign.proto
 
-## Démonstration et limites
+# Run deterministic simulator
+python simulator/tunisian_simulator.py --seed 42 --projects 12 --milestones 4 --steps 10
+```
 
-Sélectionner Kasserine - Demo : budget 500 000 DT, 2 propositions, 1 projet, 1 anomalie ; avancement attendu du projet 30 %, tranche de 2 000 DT en attente d'approbation. Ces valeurs proviennent des données de démonstration enregistrées, et non de travaux réels. Les coordonnées simulées sont explicitement signalées. Les reçus blockchain sont des données lues depuis Django, non vérifiées par Streamlit ; aucun reçu n'a été créé pour simuler un paiement.
+## Verified Status Summary
 
-À l'état de la dernière capture : la carte Folium reste à confirmer visuellement ; le dashboard affiche le mode de secours avec lecture toutes les 30 secondes, malgré les tests WebSocket réussis côté serveur et client Python local. La connexion WebSocket intégrée au dashboard Docker reste à valider. La protection CSRF après modification des URLs, les limites globales de complexité GraphQL et les intégrations gRPC/Agent/blockchain de bout en bout nécessitent une validation complémentaire. Les tests effectués ne constituent pas un audit de sécurité. Les ports PostgreSQL et Redis de la configuration d'origine sont exposés sur l'hôte : limiter leur exposition pour un déploiement autre que la démonstration locale.
+- **Django tests (`tunisovereign_core.tests`):** `6/6 OK`
+- **Pytest (unit + live PG + live Anvil):** `101/101 passed` (`98` non-live + `1` PostgreSQL checkpoint + `2` Anvil round-trip/error tests)
+- **Foundry Solidity (`TuniSovereignLedger.t.sol`):** `21/21 passed`
+- **Live gRPC container (`127.0.0.1:50051`):** Unary (`INS-0001` flagged `HIGH`, `0.85`) and Streaming (`24` events / `8` anomalies) verified
+- **Docker Compose stack & E2E verification:** All 7 containers up, Redis `PONG`, Anvil `0x7a69` (`31337`), REST JWT/RBAC/PII isolation, anomaly auto-pause, `HumanApproval`, Anvil receipt persistence, GraphQL auth (`403` unauthenticated / `200` authenticated), n8n webhook execution (`Succeeded`), and Streamlit dashboard login verified.
 
-Ne pas inclure de mot de passe, jeton, fichier `.env` ni capture contenant des secrets dans Git. La Pull Request doit cibler `integration` et être relue par l'étudiant responsable de l'intégration.
+## Known Limitations
 
+- The legacy file `workflows/tunisovereign_n8n_boundary_workflow.json` remains in the repository for reference; use `workflows/baladiya_anomaly_alert.json` for Track 4.
+- `n8n` anomaly notifications are best-effort (no durable retry queue) and require importing/publishing the workflow on a fresh volume.
+- `settlement.confirmed` WebSocket emission is not yet wired to blockchain confirmation events.
+- Geographic coordinates in simulated data are synthetic approximations flagged with `location_is_simulated=true`.
+- PostgreSQL and Redis ports are exposed to localhost for local development; restrict them before any non-local deployment.
 
+## Detailed Documentation
 
-\## Final integration validation
+- `docs/UML_CLASS_DIAGRAM.md` — Domain UML class diagram and privacy notes
+- `docs/API_AND_INTEGRATION_GUIDE.md` — REST API endpoints and cross-layer contracts
+- `docs/INTEGRATION_CONTRACTS.md` — Shared status codes and JSON payloads
+- `docs/GRPC_AND_ML_GUIDE.md` — gRPC contract, simulator scenarios, and ML thresholds
+- `docs/AGENT_CONTRACT.md`, `docs/WORKFLOW.md`, `docs/CHECKPOINTING.md`, `docs/MCP_SERVER.md`, `docs/SKILLS.md`, `docs/FINAL_REPORT.md` — LangGraph, FastMCP, and Skills documentation
+- `docs/BLOCKCHAIN.md`, `docs/BLOCKCHAIN_PRIVACY.md`, `docs/BLOCKCHAIN_INTEGRATION.md`, `docs/BLOCKCHAIN_FINAL_REPORT.md` — Smart contract, privacy model, and Anvil evidence (`docs/evidence/anvil-settlement.json`)
 
+## License
 
-
-\- Folium map successfully displayed inside Docker.
-
-\- Plotly charts successfully displayed.
-
-\- Authenticated WebSocket connection validated.
-
-\- Redis read timeout issue resolved using socket\_timeout=None.
-
-\- Real-time event reception successfully validated.
-
-\- Automatic fallback refresh remains available.
-
-\- Blockchain confirmation event integration remains pending.
-
-
-
-
+See `LICENSE` in the repository root.
