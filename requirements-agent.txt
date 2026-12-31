@@ -1,0 +1,11 @@
+# Student 3 — LangGraph, Groq, FastMCP, Skills
+# Install after (or instead of) the shared requirements.txt.
+langgraph>=0.2.35
+langgraph-checkpoint-postgres>=3.0
+langchain-core>=0.3.10
+mcp>=1.1.0,<2
+pydantic>=2.9.2
+psycopg[binary]>=3.2
+groq>=0.13
+httpx>=0.27
+pytest>=8
